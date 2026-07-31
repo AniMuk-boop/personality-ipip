@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personality Insight Survey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#241A2E;
+    --plum:#4A1D6E;
+    --violet:#7B2FB0;
+    --magenta:#D6297E;
+    --pink:#F4568C;
+    --cream:#FBF6FA;
+    --paper:#FFFFFF;
+    --line:#E9DDF0;
+    --muted:#7A6C87;
+    --low:#B23A6B;
+    --below:#C97A3E;
+    --above:#3E7FC9;
+    --high:#4A9B6E;
+    --radius:18px;
+    --shadow: 0 12px 32px -12px rgba(74,29,110,0.25);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: linear-gradient(180deg,#FDF7FB 0%, #F6EEF9 100%);
+    color:var(--ink);
+    font-family:'Manrope',system-ui,sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    letter-spacing:-0.01em;
+    margin:0;
+  }
+  .app{max-width:840px;margin:0 auto;padding:32px 20px 90px;}
+  .topbar{
+    display:flex;align-items:center;gap:12px;
+    margin-bottom:28px;
+  }
+  .mark{
+    width:38px;height:38px;border-radius:11px;
+    background:linear-gradient(135deg,var(--violet),var(--magenta));
+    flex:none;
+    position:relative;
+  }
+  .mark::after{
+    content:"";position:absolute;inset:9px;
+    border-radius:50%;
+    background:var(--cream);
+    opacity:0.9;
+  }
+  .brandtext{font-family:'Fraunces',serif;font-weight:600;font-size:1.05rem;color:var(--plum);}
+  .brandtext span{display:block;font-family:'Manrope',sans-serif;font-weight:600;font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--magenta);}
+
+  .card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:36px;
+  }
+  @media (max-width:600px){ .card{padding:22px;} .app{padding:20px 14px 70px;} }
+
+  /* progress */
+  .progress-wrap{margin-bottom:22px;}
+  .progress-track{
+    height:8px;border-radius:99px;background:#EFE2F3;overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;border-radius:99px;
+    background:linear-gradient(90deg,var(--violet),var(--magenta));
+    transition:width .35s ease;
+  }
+  .progress-label{
+    display:flex;justify-content:space-between;
+    font-size:0.78rem;color:var(--muted);margin-top:8px;font-weight:600;
+  }
+
+  /* welcome */
+  .eyebrow{
+    font-size:0.72rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;
+    color:var(--magenta);margin-bottom:10px;
+  }
+  h1.display{font-size:2rem;line-height:1.15;margin-bottom:14px;}
+  p.lead{color:#4C3F58;font-size:1.02rem;line-height:1.6;margin:0 0 18px;}
+  .field{margin-bottom:18px;}
+  label.flabel{display:block;font-size:0.85rem;font-weight:700;color:var(--plum);margin-bottom:6px;}
+  input[type=text],input[type=date]{
+    width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;
+    font-family:'Manrope',sans-serif;font-size:1rem;background:#FCFAFD;color:var(--ink);
+  }
+  input[type=text]:focus,input[type=date]:focus{outline:2px solid var(--violet);outline-offset:1px;border-color:var(--violet);}
+
+  .note{
+    background:#FBF1F7;border:1px solid #F1D9E9;border-radius:12px;
+    padding:14px 16px;font-size:0.86rem;color:#6B3552;line-height:1.55;margin-top:8px;
+  }
+
+  /* survey step */
+  .scale-tag{
+    display:inline-block;font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--violet);background:#F1E4F8;padding:4px 11px;border-radius:99px;margin-bottom:12px;
+  }
+  h2.qtitle{font-size:1.5rem;margin-bottom:6px;}
+  p.qsub{color:var(--muted);font-size:0.92rem;margin:0 0 24px;}
+
+  .item{
+    padding:20px 0;border-top:1px solid var(--line);
+  }
+  .item:first-of-type{border-top:none;}
+  .item-text{font-size:1.02rem;font-weight:600;margin-bottom:14px;color:var(--ink);}
+  .scale5{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:8px;
+  }
+  .scale5 label{
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+    cursor:pointer;
+  }
+  .scale5 input{position:absolute;opacity:0;width:0;height:0;}
+  .bubble{
+    width:100%;aspect-ratio:1/1;max-height:44px;border-radius:12px;
+    border:1.5px solid var(--line);background:#FCFAFD;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;color:var(--muted);transition:all .15s ease;
+  }
+  .scale5 input:checked + .bubble{
+    background:linear-gradient(135deg,var(--violet),var(--magenta));
+    border-color:transparent;color:white;transform:translateY(-2px);
+    box-shadow:0 6px 14px -4px rgba(123,47,176,0.55);
+  }
+  .scale5 label:hover .bubble{border-color:var(--violet);}
+  .scale-caption{font-size:0.66rem;color:var(--muted);text-align:center;margin-top:4px;line-height:1.2;}
+
+  .anchor-row{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:8px;
+    margin-bottom:6px;
+  }
+  .anchor-row span{font-size:0.62rem;color:var(--muted);text-align:center;line-height:1.2;}
+
+  /* nav buttons */
+  .navrow{display:flex;justify-content:space-between;gap:12px;margin-top:8px;}
+  button{
+    font-family:'Manrope',sans-serif;font-weight:700;font-size:0.95rem;
+    border:none;border-radius:12px;padding:13px 22px;cursor:pointer;
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  button:active{transform:translateY(1px);}
+  .btn-primary{
+    background:linear-gradient(135deg,var(--violet),var(--magenta));color:#fff;
+    box-shadow:0 8px 20px -8px rgba(123,47,176,0.55);
+  }
+  .btn-primary:disabled{opacity:0.4;cursor:not-allowed;box-shadow:none;}
+  .btn-ghost{background:transparent;color:var(--plum);border:1.5px solid var(--line);}
+  .btn-ghost:hover{border-color:var(--violet);}
+  .btn-row-center{display:flex;justify-content:center;margin-top:26px;}
+
+  .hidden{display:none !important;}
+
+  /* ============ REPORT ============ */
+  #reportView{background:transparent;}
+  .report-card{background:var(--paper);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line);padding:44px;margin-bottom:20px;}
+  @media (max-width:600px){.report-card{padding:24px;}}
+  .report-header{text-align:left;margin-bottom:6px;}
+  .report-kicker{color:var(--magenta);font-weight:700;font-size:0.72rem;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:10px;}
+  .report-title{font-size:2rem;margin-bottom:4px;}
+  .report-sub{color:var(--muted);font-size:0.95rem;}
+  .meta-row{display:flex;gap:28px;margin:22px 0;flex-wrap:wrap;}
+  .meta-item .k{font-size:0.68rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);font-weight:700;}
+  .meta-item .v{font-size:1.05rem;font-weight:700;color:var(--plum);font-family:'Fraunces',serif;}
+  .disclaimer{
+    font-size:0.85rem;color:#6B3552;background:#FBF1F7;border:1px solid #F1D9E9;
+    border-radius:12px;padding:16px 18px;line-height:1.6;margin-top:16px;
+  }
+  .section-label{
+    font-family:'Fraunces',serif;font-size:1.35rem;font-weight:600;color:var(--plum);
+    margin:8px 0 16px;padding-top:8px;
+  }
+  ul.clean{margin:0;padding-left:20px;}
+  ul.clean li{margin-bottom:9px;line-height:1.55;font-size:0.98rem;}
+
+  .score-grid{display:grid;grid-template-columns:1fr;gap:10px;}
+  .score-row{
+    display:grid;grid-template-columns:170px 1fr 46px;gap:14px;align-items:center;
+    padding:8px 0;
+  }
+  .score-name{font-weight:700;font-size:0.9rem;color:var(--ink);}
+  .bar-track{height:12px;border-radius:99px;background:#F1E4F8;overflow:hidden;position:relative;}
+  .bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--violet),var(--magenta));}
+  .score-val{font-weight:800;text-align:right;font-family:'Fraunces',serif;color:var(--plum);}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin:14px 0 22px;font-size:0.76rem;color:var(--muted);}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block;}
+
+  .scale-detail{border-top:1px solid var(--line);padding:26px 0;}
+  .scale-detail:first-of-type{border-top:none;padding-top:6px;}
+  .sd-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:6px;flex-wrap:wrap;}
+  .sd-name{font-family:'Fraunces',serif;font-size:1.2rem;color:var(--ink);}
+  .band-chip{
+    font-size:0.72rem;font-weight:800;padding:5px 12px;border-radius:99px;color:#fff;white-space:nowrap;
+  }
+  .sd-desc{color:var(--muted);font-size:0.9rem;margin:6px 0 14px;line-height:1.5;}
+  .sd-bar{margin-bottom:16px;}
+  .sd-sub{font-size:0.72rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:var(--violet);margin:14px 0 8px;}
+  .discuss{background:#FBF6FA;border:1px dashed #E2C7DE;border-radius:12px;padding:14px 16px;margin-top:6px;}
+  .discuss li{color:#5C4A5F;}
+
+  .actionbar{
+    display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:18px 0 6px;
+  }
+
+  footer.foot{
+    text-align:center;color:var(--muted);font-size:0.78rem;margin-top:30px;
+  }
+
+  @media print{
+    body{background:#fff;}
+    .no-print{display:none !important;}
+    .report-card{box-shadow:none;border:none;padding:0;margin-bottom:26px;}
+    .app{max-width:100%;padding:0 8px;}
+    .scale-detail{break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar no-print">
+    <div class="mark"></div>
+    <div class="brandtext">Personality Insight Survey<span>IPIP-based · self-scoring</span></div>
+  </div>
+
+  <!-- ============ SCREEN: WELCOME ============ -->
+  <div id="screenWelcome" class="card">
+    <div class="eyebrow">Before you begin</div>
+    <h1 class="display">Everyday Style Survey</h1>
+    <p class="lead">This survey covers 13 scales of everyday personality style — how you handle stress, engage with others, approach rules and routine, and take in new ideas. It's built from public-domain IPIP items, structured to parallel the Hogan Personality Inventory (HPI).</p>
+    <p class="lead">There are 119 statements, grouped into short sections. Answer honestly and quickly — go with your first instinct rather than overthinking each one. It takes about 12–15 minutes. At the end, you'll get your own personalised report immediately, with an option to download or print it.</p>
+
+    <div class="field">
+      <label class="flabel">Your name</label>
+      <input type="text" id="pName" placeholder="e.g. Aditi Sharma">
+    </div>
+    <div class="field">
+      <label class="flabel">Date</label>
+      <input type="date" id="pDate">
+    </div>
+
+    <div class="note">Answer based on how you generally are — not how you'd like to be, or how you are on your best day. There are no right or wrong answers.</div>
+
+    <div class="btn-row-center">
+      <button class="btn-primary" id="btnStart">Start the survey →</button>
+    </div>
+  </div>
+
+  <!-- ============ SCREEN: SURVEY ============ -->
+  <div id="screenSurvey" class="card hidden">
+    <div class="progress-wrap no-print">
+      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <div class="progress-label"><span id="progressText">Section 1 of 13</span><span id="progressPct">0%</span></div>
+    </div>
+
+    <div class="scale-tag" id="stepTag">Section 1 of 13</div>
+    <h2 class="qtitle" id="stepTitle">Adjustment</h2>
+    <p class="qsub" id="stepSub">Rate each statement from 1 (Very Inaccurate) to 5 (Very Accurate).</p>
+
+    <div class="anchor-row">
+      <span>1<br>Very Inaccurate</span>
+      <span>2<br>Moderately Inaccurate</span>
+      <span>3<br>Neither</span>
+      <span>4<br>Moderately Accurate</span>
+      <span>5<br>Very Accurate</span>
+    </div>
+
+    <div id="itemsHost"></div>
+
+    <div class="navrow">
+      <button class="btn-ghost" id="btnBack">← Back</button>
+      <button class="btn-primary" id="btnNext" disabled>Continue →</button>
+    </div>
+  </div>
+
+  <!-- ============ SCREEN: REPORT ============ -->
+  <div id="screenReport" class="hidden">
+    <div id="reportView"></div>
+  </div>
+
+  <footer class="foot no-print">Built on public-domain IPIP items · directional developmental reference, not a certified clinical or psychometric assessment</footer>
+</div>
+
+<script>
+/* =========================================================
+   1. SCALE DATA — order matches the original Section A form
+   ========================================================= */
+const SCALES = [
+  { key:"adjustment", label:"Adjustment", group:"core",
+    desc:"This scale reflects how a person tends to handle stress, manage emotions, and respond to feedback or criticism day to day.",
+    pos:["Rarely get irritated.","Am relaxed most of the time.","Seldom get mad.","Am not easily annoyed.","Am not easily bothered by things."],
+    neg:["Have frequent mood swings.","Get upset easily.","Am often in a bad mood.","Have days when I'm mad at the world.","Get stressed out easily."],
+    discuss:["How do you typically respond to a stressful week at work?","What helps you recover after a setback or a difficult conversation?"],
+    bands:{
+      Low:["You tend to notice and react to stress rather than mask it — often paired with real self-awareness about your own performance.","Likely to be candid about difficulties rather than putting on a brave face.","May take feedback and criticism personally rather than brushing it off.","Benefits from a supportive environment where check-ins and reassurance are available."],
+      "Below Average":["You generally notice stress and show it at times, rather than suppressing it entirely.","Usually candid about difficulties when things get hard.","Can take criticism a little personally, especially on an off day.","Appreciates feedback delivered with some warmth rather than bluntly."],
+      "Above Average":["You're generally composed under everyday pressure and keep most frustration to yourself.","Tend to take feedback in stride most of the time.","Occasional visible strain shows up mainly in genuinely high-pressure stretches.","Others likely read you as fairly steady day to day."],
+      High:["You come across as calm and steady, even under pressure.","Rarely show visible frustration or self-doubt.","Can seem unaffected by criticism.","May under-communicate when something is actually bothering you, since it doesn't show on the surface."]
+    }
+  },
+  { key:"ambition", label:"Ambition", group:"core",
+    desc:"This scale reflects drive, competitiveness, initiative, and interest in leadership and advancement.",
+    pos:["Take charge.","Express myself easily.","Try to lead others.","Think highly of myself.","Take the initiative."],
+    neg:["Wait for others to lead the way.","Am easily intimidated.","Have a low opinion of myself.","Am easily discouraged.","Find it difficult to approach others."],
+    discuss:["What kind of challenges energize you most at work?","How do you feel when there's no clear next step for growth in a role?"],
+    bands:{
+      Low:["You're comfortable letting others take the lead.","Content without a clearly mapped path to advancement.","Prefer collaboration over competition.","May hold back from pushing your own agenda, even when you have one."],
+      "Below Average":["Generally willing to contribute without needing to be the one steering.","Will step up when it's clearly needed, but don't go looking for the spotlight.","Comfortable being part of the team rather than driving it."],
+      "Above Average":["Proactively take on responsibility and enjoy visible contribution.","Seek out challenge fairly often, without needing constant reassurance.","Comfortable stepping into leadership when the moment calls for it."],
+      High:["Highly driven and comfortable taking charge, even without being asked.","Likely to seek out challenge, responsibility, and visible opportunities to contribute.","May become impatient or disengaged in roles that offer little room for growth or impact.","Confident in your own judgment and quick to step into a leadership vacuum."]
+    }
+  },
+  { key:"sociability", label:"Sociability", group:"core",
+    desc:"This scale reflects interest in frequent social interaction, talkativeness, and comfort being the center of attention.",
+    pos:["Like to attract attention.","Love large parties.","Enjoy being part of a loud crowd.","Amuse my friends.","Seek adventure.","Love action."],
+    neg:["Don't like crowded events.","Dislike loud music."],
+    discuss:["Do you recharge more from time with people or time alone?","How do you feel about being the center of attention in a meeting or presentation?"],
+    bands:{
+      Low:["You prefer working independently.","Comfortable with quiet, low-stimulation environments.","More reserved in groups, and don't need constant social contact to feel good."],
+      "Below Average":["Comfortable in small groups or one-on-one settings.","Enjoy some social interaction but don't need constant stimulation.","Recharge with a mix of people time and quiet time."],
+      "Above Average":["Engaged and comfortable in social and group settings, without needing to dominate them.","Likely enjoy variety and new people, balanced with some appreciation for quieter, focused work.","Reasonably approachable and easy to strike up conversation with."],
+      High:["Outgoing, talkative, and genuinely enjoy social settings.","Comfortable being the center of attention.","Energized by variety and interaction with people."]
+    }
+  },
+  { key:"interpersonalSensitivity", label:"Interpersonal Sensitivity", group:"core",
+    desc:"This scale reflects warmth, tact, perceptiveness, and skill in building and maintaining relationships.",
+    pos:["Make friends easily.","Feel at ease with people.","Cheer people up.","Am interested in people.","Warm up quickly to others."],
+    neg:["Am not really interested in others.","Am hard to get to know.","Keep others at a distance.","Avoid contacts with others.","Want to be left alone."],
+    discuss:["How comfortable are you giving direct, critical feedback to a colleague?","Describe your approach to resolving a disagreement with a teammate."],
+    bands:{
+      Low:["You're direct and frank in communication.","Comfortable confronting others directly when needed.","May come across as blunt to people who expect more cushioning."],
+      "Below Average":["Generally straightforward in how you communicate.","Will raise a concern directly rather than smoothing it over.","Relationship-building isn't your default focus, but you're capable of it."],
+      "Above Average":["Warm, perceptive, and attentive to how others are feeling.","Likely skilled at building and maintaining working relationships.","May lean toward avoiding direct confrontation, especially around difficult feedback."],
+      High:["Warm, tactful, and highly attentive to others' feelings.","Skilled at building rapport across a wide range of people.","May avoid confrontation altogether to preserve harmony, even when it's warranted."]
+    }
+  },
+  { key:"prudence", label:"Prudence", group:"core",
+    desc:"This scale reflects self-discipline, conscientiousness, structure, and adherence to rules and plans.",
+    pos:["Respect authority.","Try to follow the rules.","Stick to the rules.","Do things by the book."],
+    neg:["Enjoy being reckless.","Use swear words.","Do things that others find strange.","Do crazy things.","Do unexpected things."],
+    discuss:["How do you feel about strict rules, checklists, or standard operating procedures?","What kind of structure (or lack of it) helps you do your best work?"],
+    bands:{
+      Low:["You strongly prefer flexibility and spontaneity over strict rules or fixed routines.","Comfortable improvising and adapting on the fly — rigid procedures can feel constraining.","Likely drawn to unconventional approaches and willing to test or bend established norms.","Probably thrive in roles that reward adaptability more than strict process adherence."],
+      "Below Average":["Generally flexible and comfortable adapting plans as you go.","Will follow rules when they make sense, but question ones that don't.","Prefer some room to improvise rather than a fixed script."],
+      "Above Average":["Generally organized and dependable in how you approach work.","Follow through on plans in a fairly structured way.","Comfortable with structure, while still able to adapt when needed."],
+      High:["Organized, dependable, and rule-following.","Plan ahead and follow through methodically.","May be less comfortable with ambiguity or last-minute change."]
+    }
+  },
+  { key:"inquisitive", label:"Inquisitive", group:"core",
+    desc:"This scale reflects curiosity, creative thinking, and openness to new ideas versus a preference for the practical and familiar.",
+    pos:["Like to solve complex problems.","Love to read challenging material.","Love to think up new ways of doing things.","Have a vivid imagination.","Know how things work."],
+    neg:["Am not interested in abstract ideas.","Am not interested in theoretical discussions.","Avoid difficult reading material.","Do not have a good imagination."],
+    discuss:["How do you typically approach a problem that doesn't have an obvious solution?","Are you drawn more to new ideas or proven methods at work?"],
+    bands:{
+      Low:["You're practical and grounded in familiar methods.","Not easily bored by routine.","Prefer proven approaches over experimentation."],
+      "Below Average":["Generally practical, with occasional interest in a new idea worth exploring.","Comfortable with established methods, open to a new approach when it's clearly useful."],
+      "Above Average":["Show a fairly balanced mix of practical and imaginative thinking.","Comfortable with both new ideas and established methods depending on the situation.","Likely to engage selectively with abstract or strategic discussions."],
+      High:["Imaginative, curious, and drawn to new ideas.","Enjoy strategic, big-picture thinking.","May find some ideas impractical to implement in practice."]
+    }
+  },
+  { key:"learningApproach", label:"Learning Approach", group:"core",
+    desc:"This scale reflects enjoyment of formal learning, staying current, and achievement in educational or training settings.",
+    pos:["Read quickly.","Like to read.","Have a rich vocabulary.","Quick to understand things.","Catch on to things quickly."],
+    neg:["Read slowly.","Skip difficult words while reading.","Have a poor vocabulary.","Don't understand things."],
+    discuss:["What kind of learning or development opportunities excite you most?","How do you like to build a new skill — formal training, self-study, or hands-on practice?"],
+    bands:{
+      Low:["You prefer hands-on, experience-based learning.","Focus on immediately applicable skills.","Less drawn to formal training for its own sake."],
+      "Below Average":["Learn well through a mix of doing and occasional formal input.","Pick up structured training when it's directly useful to you."],
+      "Above Average":["Enjoy staying current and engaging in formal learning.","Motivated by acquiring new knowledge.","Comfortable in structured training environments."],
+      High:["Genuinely enjoy learning and actively seek out opportunities to build new knowledge and skills.","Comfortable with structured training and formal development, not just on-the-job learning.","Likely to stay engaged with new developments in your field rather than relying solely on existing expertise."]
+    }
+  },
+  { key:"composure", label:"Interpersonal Composure", group:"additional",
+    desc:"This construct reflects tact, patience, and restraint in interpersonal friction — the ability to let minor irritations go and treat others charitably even under provocation.",
+    pos:["Take things as they come.","Accept people as they are.","Seldom take offense.","Am on good terms with nearly everyone.","Am easy to satisfy."],
+    neg:["Hold a grudge.","Lose my temper.","Have a sharp tongue.","Speak ill of others.","Am quick to judge others."],
+    discuss:["How do you typically handle it when someone frustrates or lets you down at work?","Do you tend to hold onto disagreements, or let them go quickly?"],
+    bands:{
+      Low:["You can be quick to take offense or react sharply when frustrated.","May hold onto grudges rather than let them go.","Tend to judge others' behavior fairly critically."],
+      "Below Average":["Generally even-handed with others, though capable of a sharper reaction when genuinely frustrated.","May hold onto a grievance for a little while rather than letting it go immediately."],
+      "Above Average":["Generally patient and slow to anger.","Let go of most minor irritations without much friction.","Reasonably tolerant day-to-day, without being unconditionally patient under real provocation."],
+      High:["Patient and slow to anger.","Give others the benefit of the doubt.","Let go of irritations easily, even under real provocation."]
+    }
+  },
+  { key:"resilience", label:"Resilience & Well-Being", group:"additional",
+    desc:"This construct reflects emotional stability, self-satisfaction, and the ability to bounce back from setbacks.",
+    pos:["Seldom feel blue.","Feel comfortable with myself.","Am very pleased with myself.","Readily overcome setbacks."],
+    neg:["Often feel blue.","Dislike myself.","Am often down in the dumps.","Feel desperate.","Worry about things."],
+    discuss:["How do you usually bounce back after a difficult week or a setback?","What helps you stay grounded when things don't go as planned?"],
+    bands:{
+      Low:["You can be prone to self-doubt or low mood.","May dwell on setbacks a bit longer than you'd like.","Less likely to feel consistently settled or content."],
+      "Below Average":["Generally steady, but can be affected by setbacks for a while.","Recover with a bit of time and space.","Occasional self-doubt shows up under pressure."],
+      "Above Average":["Generally upbeat and self-assured.","Recover reasonably well from setbacks.","Usually content, without major dips in mood."],
+      High:["Optimistic and self-assured.","Recover well from setbacks rather than dwelling on them.","Generally content and even-keeled — unlikely to be significantly weighed down by self-doubt in day-to-day work."]
+    }
+  },
+  { key:"cooperation", label:"Organizational Cooperation", group:"additional",
+    desc:"This construct reflects willingness to work within rules and structures, and general trust in others' intentions, rather than resisting authority or assuming hidden motives.",
+    pos:["Rarely overindulge."],
+    neg:["Resist authority.","Oppose authority.","Act wild and crazy.","Break rules.","Suspect hidden motives in others."],
+    discuss:["How do you feel about working within rules or structures you didn't help create?","How much do you tend to trust colleagues' motives by default?"],
+    bands:{
+      Low:["You can be resistant to authority or established rules.","Willing to test or bend structures that don't sit right with you.","More suspicious of others' motives than most."],
+      "Below Average":["Generally willing to follow structure, but will question rules that don't make sense.","Measured, rather than automatic, trust in others' intentions."],
+      "Above Average":["Reasonably cooperative and willing to work within existing structures, without being uncritically compliant.","Generally trusting of others' intentions rather than assuming hidden motives."],
+      High:["Cooperative and comfortable working within structure.","Consistently trusting of others' intentions.","Likely seen as a strong organizational citizen."]
+    }
+  },
+  { key:"assertiveConfidence", label:"Assertive Confidence", group:"additional",
+    desc:"This construct reflects composure, confidence, and a natural tendency to take charge in ambiguous or high-pressure situations.",
+    pos:["Am not embarrassed easily.","Remain calm under pressure.","Want to be in charge.","Quickly recognize possibilities.","Automatically take charge."],
+    neg:["Feel that I'm unable to deal with things.","Panic easily.","Am afraid that I will do the wrong thing.","Often feel uncomfortable around others.","Feel threatened easily."],
+    discuss:["Describe a time you had to take charge of a chaotic or unclear situation.","How do you feel walking into a high-stakes meeting without a clear script?"],
+    bands:{
+      Low:["You can feel prone to self-doubt in unfamiliar situations.","Hesitant to take charge without being asked.","Easily rattled under social pressure."],
+      "Below Average":["Generally steady, but prefer some clarity before stepping up.","Can be rattled in genuinely high-pressure, ambiguous moments."],
+      "Above Average":["Comfortable stepping into ambiguous or high-pressure situations most of the time.","Fairly quick to see possibilities and take charge."],
+      High:["Calm and confident under pressure.","Quick to see possibilities and take charge rather than waiting for direction.","Very comfortable in ambiguous or high-stakes situations."]
+    }
+  },
+  { key:"socialCharisma", label:"Social Charisma", group:"additional",
+    desc:"This construct reflects charm, comfort commanding a room, and skill in engaging and captivating others socially.",
+    pos:["Don't mind being the center of attention.","Feel comfortable around people.","Talk to a lot of different people at parties.","Am the life of the party.","Know how to captivate people."],
+    neg:["Don't like to draw attention to myself.","Have little to say.","Dislike being the center of attention.","Keep in the background."],
+    discuss:["How comfortable are you being the center of attention in a group setting?","Tell me about a time you had to win a room over."],
+    bands:{
+      Low:["You prefer to stay in the background.","Less comfortable drawing attention to yourself.","More reserved in large groups."],
+      "Below Average":["Comfortable engaging in smaller settings.","Don't seek the spotlight, but can hold a room briefly when needed."],
+      "Above Average":["Comfortably social and reasonably charismatic, without needing to dominate every room.","Capable of engaging and connecting warmly with people when the situation calls for it."],
+      High:["Charismatic and enjoy being noticed.","Skilled at engaging and captivating a crowd.","Energized by being the center of attention."]
+    }
+  },
+  { key:"executionDrive", label:"Execution Drive", group:"additional",
+    desc:"This construct reflects follow-through, sense of direction, and consistency in getting things done.",
+    pos:["Come up with good solutions.","Complete tasks successfully.","Carry out my plans.","Accomplish a lot of work.","Get things done quickly."],
+    neg:["Feel that my life lacks direction.","Am not sure where my life is going.","Hang around doing nothing.","Do just enough work to get by.","Mess things up."],
+    discuss:["How do you keep yourself on track when a project runs long or gets tedious?","What does 'getting things done' look like for you in a typical week?"],
+    bands:{
+      Low:["You may lack a clear sense of direction at times.","Prone to procrastination or under-delivering on plans.","Follow-through can be less consistent than you'd like."],
+      "Below Average":["Generally get things done, but can lose momentum on longer or less engaging projects.","Direction is present but not always sharply defined."],
+      "Above Average":["Generally dependable in following through on plans.","A fairly clear sense of direction.","Likely seen as someone who delivers."],
+      High:["Strong sense of direction and dependable follow-through on commitments.","Consistently get things done.","Likely seen by colleagues as reliable and effective."]
+    }
+  }
+];
+
+const BAND_ORDER = ["Low","Below Average","Above Average","High"];
+const BAND_COLOR = { Low:"var(--low)", "Below Average":"var(--below)", "Above Average":"var(--above)", High:"var(--high)" };
+
+function roundHalfEven(x){
+  const floor = Math.floor(x);
+  const diff = x - floor;
+  if (Math.abs(diff - 0.5) < 1e-9) {
+    return (floor % 2 === 0) ? floor : floor + 1;
+  }
+  return Math.round(x);
+}
+
+function bandFor(pct){
+  if(pct<=25) return "Low";
+  if(pct<=50) return "Below Average";
+  if(pct<=75) return "Above Average";
+  return "High";
+}
+
+/* Build the ordered item list (matches the original participant form's numbering) */
+const ITEMS = [];
+SCALES.forEach(s=>{
+  s.pos.forEach(t=>ITEMS.push({text:t, scale:s.key, sign:1}));
+  s.neg.forEach(t=>ITEMS.push({text:t, scale:s.key, sign:-1}));
+});
+
+/* =========================================================
+   2. STATE + NAVIGATION
+   ========================================================= */
+let answers = {};       // itemIndex -> 1..5
+let currentStep = 0;    // 0-based index into SCALES
+let participant = {name:"", date:""};
+
+const screenWelcome = document.getElementById('screenWelcome');
+const screenSurvey  = document.getElementById('screenSurvey');
+const screenReport  = document.getElementById('screenReport');
+
+document.getElementById('pDate').valueAsDate = new Date();
+
+document.getElementById('btnStart').addEventListener('click', ()=>{
+  const name = document.getElementById('pName').value.trim();
+  const date = document.getElementById('pDate').value;
+  if(!name){ alert("Please enter your name to continue."); return; }
+  participant.name = name;
+  participant.date = date ? new Date(date+"T00:00:00").toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}) : "";
+  screenWelcome.classList.add('hidden');
+  screenSurvey.classList.remove('hidden');
+  renderStep();
+});
+
+document.getElementById('btnBack').addEventListener('click', ()=>{
+  if(currentStep===0){
+    screenSurvey.classList.add('hidden');
+    screenWelcome.classList.remove('hidden');
+    return;
+  }
+  currentStep--;
+  renderStep();
+});
+
+document.getElementById('btnNext').addEventListener('click', ()=>{
+  if(currentStep < SCALES.length-1){
+    currentStep++;
+    renderStep();
+  } else {
+    generateReport();
+  }
+});
+
+function itemGlobalIndex(scaleKey, localIdx){
+  // find the absolute index within ITEMS for scale's localIdx-th item
+  let count=-1;
+  for(let i=0;i<ITEMS.length;i++){
+    if(ITEMS[i].scale===scaleKey){
+      count++;
+      if(count===localIdx) return i;
+    }
+  }
+  return -1;
+}
+
+function renderStep(){
+  const s = SCALES[currentStep];
+  document.getElementById('stepTag').textContent = `Section ${currentStep+1} of ${SCALES.length}`;
+  document.getElementById('stepTitle').textContent = s.label;
+  const host = document.getElementById('itemsHost');
+  host.innerHTML = '';
+
+  const localItems = [];
+  s.pos.forEach(t=>localItems.push(t));
+  s.neg.forEach(t=>localItems.push(t));
+
+  localItems.forEach((text, li)=>{
+    const gi = itemGlobalIndex(s.key, li);
+    const div = document.createElement('div');
+    div.className = 'item';
+    const current = answers[gi];
+    div.innerHTML = `
+      <div class="item-text">${text}</div>
+      <div class="scale5">
+        ${[1,2,3,4,5].map(v=>`
+          <label>
+            <input type="radio" name="q${gi}" value="${v}" ${current===v?'checked':''}>
+            <div class="bubble">${v}</div>
+          </label>
+        `).join('')}
+      </div>
+    `;
+    host.appendChild(div);
+  });
+
+  host.querySelectorAll('input[type=radio]').forEach(inp=>{
+    inp.addEventListener('change', (e)=>{
+      const gi = parseInt(e.target.name.slice(1));
+      answers[gi] = parseInt(e.target.value);
+      updateNextEnabled();
+    });
+  });
+
+  updateProgress();
+  updateNextEnabled();
+  document.getElementById('btnNext').textContent = currentStep === SCALES.length-1 ? "See my report →" : "Continue →";
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function updateNextEnabled(){
+  const s = SCALES[currentStep];
+  const total = s.pos.length + s.neg.length;
+  let answeredCount = 0;
+  for(let li=0; li<total; li++){
+    const gi = itemGlobalIndex(s.key, li);
+    if(answers[gi]) answeredCount++;
+  }
+  document.getElementById('btnNext').disabled = answeredCount < total;
+}
+
+function updateProgress(){
+  const pct = Math.round((currentStep)/SCALES.length*100);
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('progressText').textContent = `Section ${currentStep+1} of ${SCALES.length} — ${SCALES[currentStep].label}`;
+  document.getElementById('progressPct').textContent = pct+'%';
+}
+
+/* =========================================================
+   3. SCORING
+   ========================================================= */
+function computeScores(){
+  const results = {};
+  SCALES.forEach(s=>{
+    const n = s.pos.length + s.neg.length;
+    let sum = 0;
+    s.pos.forEach((t,li)=>{
+      const gi = itemGlobalIndex(s.key, li);
+      sum += answers[gi];
+    });
+    s.neg.forEach((t,li)=>{
+      const gi = itemGlobalIndex(s.key, s.pos.length+li);
+      sum += (6 - answers[gi]);
+    });
+    const min = n*1, max = n*5;
+    const pct = roundHalfEven((sum-min)/(max-min)*100);
+    results[s.key] = pct;
+  });
+  return results;
+}
+
+/* =========================================================
+   4. REPORT GENERATION
+   ========================================================= */
+function scoreBar(pct){
+  const band = bandFor(pct);
+  return `<div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:linear-gradient(90deg, ${BAND_COLOR[band]}, ${BAND_COLOR[band]})"></div></div>`;
+}
+
+function buildScoreRows(keys, scores){
+  return keys.map(k=>{
+    const s = SCALES.find(x=>x.key===k);
+    const pct = scores[k];
+    return `<div class="score-row">
+      <div class="score-name">${s.label}</div>
+      ${scoreBar(pct)}
+      <div class="score-val">${pct}</div>
+    </div>`;
+  }).join('');
+}
+
+function buildDetailSections(keys, scores){
+  return keys.map(k=>{
+    const s = SCALES.find(x=>x.key===k);
+    const pct = scores[k];
+    const band = bandFor(pct);
+    const bullets = s.bands[band];
+    return `
+    <div class="scale-detail">
+      <div class="sd-head">
+        <div class="sd-name">${s.label}</div>
+        <div class="band-chip" style="background:${BAND_COLOR[band]}">${pct} · ${band}</div>
+      </div>
+      <div class="sd-desc">${s.desc}</div>
+      <div class="sd-bar">${scoreBar(pct)}</div>
+      <div class="sd-sub">What this suggests</div>
+      <ul class="clean">${bullets.map(b=>`<li>${b}</li>`).join('')}</ul>
+      <div class="discuss">
+        <div class="sd-sub" style="margin-top:0;">Discussion prompts</div>
+        <ul class="clean" style="margin-bottom:0;">${s.discuss.map(q=>`<li>${q}</li>`).join('')}</ul>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function firstName(full){
+  return full.trim().split(/\s+/)[0];
+}
+
+function generateReport(){
+  const scores = computeScores();
+  const coreKeys = SCALES.filter(s=>s.group==='core').map(s=>s.key);
+  const addKeys = SCALES.filter(s=>s.group==='additional').map(s=>s.key);
+
+  const execSummaryCore = coreKeys.map(k=>{
+    const s = SCALES.find(x=>x.key===k);
+    const band = bandFor(scores[k]);
+    return `<li>${s.bands[band][0]}</li>`;
+  }).join('');
+  const execSummaryAdd = addKeys.map(k=>{
+    const s = SCALES.find(x=>x.key===k);
+    const band = bandFor(scores[k]);
+    return `<li>${s.bands[band][0]}</li>`;
+  }).join('');
+
+  const html = `
+    <div class="report-card">
+      <div class="report-kicker">Personality Insight Report</div>
+      <h1 class="report-title display">An IPIP-Based Equivalent to the Hogan Personality Inventory (HPI)</h1>
+      <p class="report-sub">Including occupation-style constructs</p>
+      <div class="meta-row">
+        <div class="meta-item"><div class="k">Report for</div><div class="v">${participant.name}</div></div>
+        <div class="meta-item"><div class="k">Date</div><div class="v">${participant.date}</div></div>
+        <div class="meta-item"><div class="k">Norm</div><div class="v">Descriptive</div></div>
+      </div>
+      <div class="disclaimer">
+        This report is based on a public-domain, IPIP-derived questionnaire built to parallel the structure of the Hogan Personality Inventory (HPI). It is not a Hogan Assessment Systems product and has not been validated to the same psychometric standard as the commercial HPI. Scores should be treated as a directional, developmental reference point rather than a certified personality assessment. Scores are scaled 0–100 based on this scale's own raw-score range (not a population percentile), since no external normative sample is available for this instrument.
+      </div>
+    </div>
+
+    <div class="report-card">
+      <div class="section-label">Executive Summary</div>
+      <p class="sd-desc" style="margin-bottom:14px;">Based on ${firstName(participant.name)}'s responses, on a day-to-day basis, ${firstName(participant.name)} tends to:</p>
+      <ul class="clean">${execSummaryCore}</ul>
+      <p class="sd-desc" style="margin:18px 0 10px;">On the occupation-style constructs:</p>
+      <ul class="clean">${execSummaryAdd}</ul>
+    </div>
+
+    <div class="report-card">
+      <div class="section-label">Scaled Scores</div>
+      <p class="sd-desc">Scores below are scaled 0–100 based on this scale's own raw-score range (not a population percentile).</p>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--low)"></span>0–25 Low</span>
+        <span><span class="dot" style="background:var(--below)"></span>26–50 Below Average</span>
+        <span><span class="dot" style="background:var(--above)"></span>51–75 Above Average</span>
+        <span><span class="dot" style="background:var(--high)"></span>76–100 High</span>
+      </div>
+      <div class="sd-sub">Core 7 Constructs</div>
+      <div class="score-grid">${buildScoreRows(coreKeys, scores)}</div>
+      <div class="sd-sub" style="margin-top:22px;">Additional Occupation-Style Constructs</div>
+      <div class="score-grid">${buildScoreRows(addKeys, scores)}</div>
+    </div>
+
+    <div class="report-card">
+      <div class="section-label">Core 7 Constructs — Detail</div>
+      ${buildDetailSections(coreKeys, scores)}
+    </div>
+
+    <div class="report-card">
+      <div class="section-label">Additional Occupation-Style Constructs — Detail</div>
+      ${buildDetailSections(addKeys, scores)}
+    </div>
+
+    <div class="actionbar no-print">
+      <button class="btn-primary" id="btnPrint">🖨️ Print / Save as PDF</button>
+      <button class="btn-ghost" id="btnDownload">⬇ Download report (HTML)</button>
+      <button class="btn-ghost" id="btnRestart">Start over</button>
+    </div>
+  `;
+
+  document.getElementById('reportView').innerHTML = html;
+  screenSurvey.classList.add('hidden');
+  screenReport.classList.remove('hidden');
+  window.scrollTo({top:0});
+
+  document.getElementById('btnPrint').addEventListener('click', ()=>window.print());
+  document.getElementById('btnDownload').addEventListener('click', downloadReport);
+  document.getElementById('btnRestart').addEventListener('click', ()=>{
+    if(confirm("Start over? This will clear your current answers.")){
+      answers = {}; currentStep = 0;
+      screenReport.classList.add('hidden');
+      screenWelcome.classList.remove('hidden');
+    }
+  });
+}
+
+function downloadReport(){
+  const reportInner = document.getElementById('reportView').cloneNode(true);
+  reportInner.querySelectorAll('.no-print').forEach(el=>el.remove());
+  const styles = document.querySelector('style').outerHTML;
+  const fontLink = document.querySelector('link[href*="fonts.googleapis"]').outerHTML;
+  const fullHtml = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+    <title>${participant.name} — Personality Insight Report</title>
+    ${fontLink}
+    ${styles}
+    <style>body{padding:30px 16px;} .app{max-width:840px;margin:0 auto;}</style>
+    </head><body><div class="app">${reportInner.outerHTML}</div></body></html>`;
+  const blob = new Blob([fullHtml], {type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${participant.name.replace(/\s+/g,'_')}_Personality_Insight_Report.html`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
