@@ -233,14 +233,14 @@
 
   <div class="topbar no-print">
     <div class="mark"></div>
-    <div class="brandtext">Personality Insight Survey<span>IPIP-based · self-scoring</span></div>
+    <div class="brandtext">Personality Insight Survey<span>Self-scoring survey</span></div>
   </div>
 
   <!-- ============ SCREEN: WELCOME ============ -->
   <div id="screenWelcome" class="card">
     <div class="eyebrow">Before you begin</div>
     <h1 class="display">Everyday Style Survey</h1>
-    <p class="lead">This survey covers 13 scales of everyday personality style — how you handle stress, engage with others, approach rules and routine, and take in new ideas. It's built from public-domain IPIP items, structured to parallel the Hogan Personality Inventory (HPI).</p>
+    <p class="lead">This survey covers your everyday working style — how you handle stress, engage with others, approach rules and routine, and take in new ideas.</p>
     <p class="lead">There are 119 statements, grouped into short sections. Answer honestly and quickly — go with your first instinct rather than overthinking each one. It takes about 12–15 minutes. At the end, you'll get your own personalised report immediately, with an option to download or print it.</p>
 
     <div class="field">
@@ -266,8 +266,8 @@
       <div class="progress-label"><span id="progressText">Section 1 of 13</span><span id="progressPct">0%</span></div>
     </div>
 
-    <div class="scale-tag" id="stepTag">Section 1 of 13</div>
-    <h2 class="qtitle" id="stepTitle">Adjustment</h2>
+    <div class="scale-tag" id="stepTag">Part 1 of 13</div>
+    <h2 class="qtitle" id="stepTitle">A few statements about you</h2>
     <p class="qsub" id="stepSub">Rate each statement from 1 (Very Inaccurate) to 5 (Very Accurate).</p>
 
     <div class="anchor-row">
@@ -291,7 +291,7 @@
     <div id="reportView"></div>
   </div>
 
-  <footer class="foot no-print">Built on public-domain IPIP items · directional developmental reference, not a certified clinical or psychometric assessment</footer>
+  <footer class="foot no-print">Self-report survey · directional developmental reference, not a certified clinical or psychometric assessment</footer>
 </div>
 
 <script>
@@ -540,8 +540,8 @@ function itemGlobalIndex(scaleKey, localIdx){
 
 function renderStep(){
   const s = SCALES[currentStep];
-  document.getElementById('stepTag').textContent = `Section ${currentStep+1} of ${SCALES.length}`;
-  document.getElementById('stepTitle').textContent = s.label;
+  document.getElementById('stepTag').textContent = `Part ${currentStep+1} of ${SCALES.length}`;
+  document.getElementById('stepTitle').textContent = "A few statements about you";
   const host = document.getElementById('itemsHost');
   host.innerHTML = '';
 
@@ -596,7 +596,7 @@ function updateNextEnabled(){
 function updateProgress(){
   const pct = Math.round((currentStep)/SCALES.length*100);
   document.getElementById('progressFill').style.width = pct+'%';
-  document.getElementById('progressText').textContent = `Section ${currentStep+1} of ${SCALES.length} — ${SCALES[currentStep].label}`;
+  document.getElementById('progressText').textContent = `Part ${currentStep+1} of ${SCALES.length}`;
   document.getElementById('progressPct').textContent = pct+'%';
 }
 
@@ -690,15 +690,15 @@ function generateReport(){
   const html = `
     <div class="report-card">
       <div class="report-kicker">Personality Insight Report</div>
-      <h1 class="report-title display">An IPIP-Based Equivalent to the Hogan Personality Inventory (HPI)</h1>
-      <p class="report-sub">Including occupation-style constructs</p>
+      <h1 class="report-title display">Your Personality Insight Report</h1>
+      <p class="report-sub">Core working style, plus additional occupation-style constructs</p>
       <div class="meta-row">
         <div class="meta-item"><div class="k">Report for</div><div class="v">${participant.name}</div></div>
         <div class="meta-item"><div class="k">Date</div><div class="v">${participant.date}</div></div>
         <div class="meta-item"><div class="k">Norm</div><div class="v">Descriptive</div></div>
       </div>
       <div class="disclaimer">
-        This report is based on a public-domain, IPIP-derived questionnaire built to parallel the structure of the Hogan Personality Inventory (HPI). It is not a Hogan Assessment Systems product and has not been validated to the same psychometric standard as the commercial HPI. Scores should be treated as a directional, developmental reference point rather than a certified personality assessment. Scores are scaled 0–100 based on this scale's own raw-score range (not a population percentile), since no external normative sample is available for this instrument.
+        This report is based on a self-report questionnaire designed to give a directional view of everyday working style. It is not a certified clinical or psychometric assessment, and scores should be treated as a developmental reference point rather than a definitive measure. Scores are scaled 0–100 based on this scale's own raw-score range (not a population percentile), since no external normative sample is available for this instrument.
       </div>
     </div>
 
