@@ -227,6 +227,7 @@
     .scale-detail{break-inside:avoid;}
   }
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body>
 <div class="app">
@@ -239,7 +240,7 @@
   <!-- ============ SCREEN: WELCOME ============ -->
   <div id="screenWelcome" class="card">
     <div class="eyebrow">Before you begin</div>
-    <h1 class="display">Everyday Style Survey</h1>
+    <h1 class="display">Everyday Work Style Survey</h1>
     <p class="lead">This survey covers your everyday working style — how you handle stress, engage with others, approach rules and routine, and take in new ideas.</p>
     <p class="lead">There are 119 statements, grouped into short sections. Answer honestly and quickly — go with your first instinct rather than overthinking each one. It takes about 12–15 minutes. At the end, you'll get your own personalised report immediately, with an option to download or print it.</p>
 
@@ -252,7 +253,7 @@
       <input type="date" id="pDate">
     </div>
 
-    <div class="note">Answer based on how you generally are — not how you'd like to be, or how you are on your best day. There are no right or wrong answers.</div>
+    <div class="note">Answer based on how you generally are at work — not how you'd like to be, or how you are on your best day. There are no right or wrong answers.</div>
 
     <div class="btn-row-center">
       <button class="btn-primary" id="btnStart">Start the survey →</button>
@@ -267,7 +268,7 @@
     </div>
 
     <div class="scale-tag" id="stepTag">Part 1 of 13</div>
-    <h2 class="qtitle" id="stepTitle">A few statements about you</h2>
+    <h2 class="qtitle" id="stepTitle">A few statements about you at work</h2>
     <p class="qsub" id="stepSub">Rate each statement from 1 (Very Inaccurate) to 5 (Very Accurate).</p>
 
     <div class="anchor-row">
@@ -301,8 +302,8 @@
 const SCALES = [
   { key:"adjustment", label:"Adjustment", group:"core",
     desc:"This scale reflects how a person tends to handle stress, manage emotions, and respond to feedback or criticism day to day.",
-    pos:["Rarely get irritated.","Am relaxed most of the time.","Seldom get mad.","Am not easily annoyed.","Am not easily bothered by things."],
-    neg:["Have frequent mood swings.","Get upset easily.","Am often in a bad mood.","Have days when I'm mad at the world.","Get stressed out easily."],
+    pos:["Rarely get irritated at work.","Am relaxed for most of the workday.","Seldom get angry with people at work.","Am not easily annoyed by interruptions at work.","Am not easily bothered by small problems at work."],
+    neg:["Have frequent mood swings during the workday.","Get upset easily when work does not go my way.","Am often in a bad mood at work.","Have days when everything and everyone at work frustrates me.","Get stressed out easily by my workload."],
     discuss:["How do you typically respond to a stressful week at work?","What helps you recover after a setback or a difficult conversation?"],
     bands:{
       Low:["You tend to notice and react to stress rather than mask it — often paired with real self-awareness about your own performance.","Likely to be candid about difficulties rather than putting on a brave face.","May take feedback and criticism personally rather than brushing it off.","Benefits from a supportive environment where check-ins and reassurance are available."],
@@ -313,8 +314,8 @@ const SCALES = [
   },
   { key:"ambition", label:"Ambition", group:"core",
     desc:"This scale reflects drive, competitiveness, initiative, and interest in leadership and advancement.",
-    pos:["Take charge.","Express myself easily.","Try to lead others.","Think highly of myself.","Take the initiative."],
-    neg:["Wait for others to lead the way.","Am easily intimidated.","Have a low opinion of myself.","Am easily discouraged.","Find it difficult to approach others."],
+    pos:["Take charge of work when a team needs direction.","Express my views easily in work discussions.","Try to lead others on team tasks.","Think highly of my professional abilities.","Take the initiative on new work."],
+    neg:["Wait for others to lead the way on projects.","Am easily intimidated by senior colleagues.","Have a low opinion of my work abilities.","Am easily discouraged when work gets difficult.","Find it difficult to approach colleagues or stakeholders."],
     discuss:["What kind of challenges energize you most at work?","How do you feel when there's no clear next step for growth in a role?"],
     bands:{
       Low:["You're comfortable letting others take the lead.","Content without a clearly mapped path to advancement.","Prefer collaboration over competition.","May hold back from pushing your own agenda, even when you have one."],
@@ -325,8 +326,8 @@ const SCALES = [
   },
   { key:"sociability", label:"Sociability", group:"core",
     desc:"This scale reflects interest in frequent social interaction, talkativeness, and comfort being the center of attention.",
-    pos:["Like to attract attention.","Love large parties.","Enjoy being part of a loud crowd.","Amuse my friends.","Seek adventure.","Love action."],
-    neg:["Don't like crowded events.","Dislike loud music."],
+    pos:["Like to draw attention to my ideas and work.","Love large company events and gatherings.","Enjoy being part of a lively, noisy team.","Keep my colleagues entertained.","Seek out new and exciting assignments.","Love a fast-paced, action-filled workday."],
+    neg:["Don't like crowded office events or conferences.","Dislike a noisy work environment."],
     discuss:["Do you recharge more from time with people or time alone?","How do you feel about being the center of attention in a meeting or presentation?"],
     bands:{
       Low:["You prefer working independently.","Comfortable with quiet, low-stimulation environments.","More reserved in groups, and don't need constant social contact to feel good."],
@@ -337,8 +338,8 @@ const SCALES = [
   },
   { key:"interpersonalSensitivity", label:"Interpersonal Sensitivity", group:"core",
     desc:"This scale reflects warmth, tact, perceptiveness, and skill in building and maintaining relationships.",
-    pos:["Make friends easily.","Feel at ease with people.","Cheer people up.","Am interested in people.","Warm up quickly to others."],
-    neg:["Am not really interested in others.","Am hard to get to know.","Keep others at a distance.","Avoid contacts with others.","Want to be left alone."],
+    pos:["Make friends easily at work.","Feel at ease with new colleagues.","Lift colleagues' spirits when they are low.","Am interested in the people I work with.","Warm up quickly to new team members."],
+    neg:["Am not really interested in my colleagues.","Am hard for colleagues to get to know.","Keep colleagues at a distance.","Avoid contact with people at work where I can.","Want to be left alone while at work."],
     discuss:["How comfortable are you giving direct, critical feedback to a colleague?","Describe your approach to resolving a disagreement with a teammate."],
     bands:{
       Low:["You're direct and frank in communication.","Comfortable confronting others directly when needed.","May come across as blunt to people who expect more cushioning."],
@@ -349,8 +350,8 @@ const SCALES = [
   },
   { key:"prudence", label:"Prudence", group:"core",
     desc:"This scale reflects self-discipline, conscientiousness, structure, and adherence to rules and plans.",
-    pos:["Respect authority.","Try to follow the rules.","Stick to the rules.","Do things by the book."],
-    neg:["Enjoy being reckless.","Use swear words.","Do things that others find strange.","Do crazy things.","Do unexpected things."],
+    pos:["Respect the authority of managers and leaders.","Try to follow workplace policies.","Stick to agreed processes.","Do my work by the book."],
+    neg:["Enjoy taking reckless chances at work.","Use swear words at work.","Do things at work that colleagues find strange.","Try wild ideas at work without thinking them through.","Do things at work that people don't expect."],
     discuss:["How do you feel about strict rules, checklists, or standard operating procedures?","What kind of structure (or lack of it) helps you do your best work?"],
     bands:{
       Low:["You strongly prefer flexibility and spontaneity over strict rules or fixed routines.","Comfortable improvising and adapting on the fly — rigid procedures can feel constraining.","Likely drawn to unconventional approaches and willing to test or bend established norms.","Probably thrive in roles that reward adaptability more than strict process adherence."],
@@ -361,8 +362,8 @@ const SCALES = [
   },
   { key:"inquisitive", label:"Inquisitive", group:"core",
     desc:"This scale reflects curiosity, creative thinking, and openness to new ideas versus a preference for the practical and familiar.",
-    pos:["Like to solve complex problems.","Love to read challenging material.","Love to think up new ways of doing things.","Have a vivid imagination.","Know how things work."],
-    neg:["Am not interested in abstract ideas.","Am not interested in theoretical discussions.","Avoid difficult reading material.","Do not have a good imagination."],
+    pos:["Like to solve complex work problems.","Love taking on intellectually challenging material at work.","Love to think up new ways of doing my work.","Can easily picture new possibilities for my team or function.","Like to know how systems and processes work."],
+    neg:["Am not interested in abstract ideas about the business.","Am not interested in discussions about theory or long-term concepts.","Avoid dense or technical work material.","Find it hard to imagine different ways of doing things."],
     discuss:["How do you typically approach a problem that doesn't have an obvious solution?","Are you drawn more to new ideas or proven methods at work?"],
     bands:{
       Low:["You're practical and grounded in familiar methods.","Not easily bored by routine.","Prefer proven approaches over experimentation."],
@@ -372,9 +373,9 @@ const SCALES = [
     }
   },
   { key:"learningApproach", label:"Learning Approach", group:"core",
-    desc:"This scale reflects enjoyment of formal learning, staying current, and achievement in educational or training settings.",
-    pos:["Read quickly.","Like to read.","Have a rich vocabulary.","Quick to understand things.","Catch on to things quickly."],
-    neg:["Read slowly.","Skip difficult words while reading.","Have a poor vocabulary.","Don't understand things."],
+    desc:"This scale reflects how quickly a person picks up new work knowledge, and their interest in staying current and building skills.",
+    pos:["Get through work documents quickly.","Like keeping up with developments in my field.","Can explain work matters in precise, well-chosen words.","Understand new processes quickly.","Get the hang of new tools and systems quickly."],
+    neg:["Take a long time to get through work documents.","Skip the parts of work documents that I find difficult.","Struggle to find the right words when explaining work matters.","Often find it hard to follow new work instructions."],
     discuss:["What kind of learning or development opportunities excite you most?","How do you like to build a new skill — formal training, self-study, or hands-on practice?"],
     bands:{
       Low:["You prefer hands-on, experience-based learning.","Focus on immediately applicable skills.","Less drawn to formal training for its own sake."],
@@ -385,8 +386,8 @@ const SCALES = [
   },
   { key:"composure", label:"Interpersonal Composure", group:"additional",
     desc:"This construct reflects tact, patience, and restraint in interpersonal friction — the ability to let minor irritations go and treat others charitably even under provocation.",
-    pos:["Take things as they come.","Accept people as they are.","Seldom take offense.","Am on good terms with nearly everyone.","Am easy to satisfy."],
-    neg:["Hold a grudge.","Lose my temper.","Have a sharp tongue.","Speak ill of others.","Am quick to judge others."],
+    pos:["Take work situations as they come.","Accept colleagues as they are.","Seldom take offence at what colleagues say.","Am on good terms with nearly everyone at work.","Am easy to satisfy when others deliver work to me."],
+    neg:["Hold a grudge against colleagues.","Lose my temper at work.","Speak sharply to colleagues.","Speak ill of colleagues.","Am quick to judge colleagues."],
     discuss:["How do you typically handle it when someone frustrates or lets you down at work?","Do you tend to hold onto disagreements, or let them go quickly?"],
     bands:{
       Low:["You can be quick to take offense or react sharply when frustrated.","May hold onto grudges rather than let them go.","Tend to judge others' behavior fairly critically."],
@@ -397,8 +398,8 @@ const SCALES = [
   },
   { key:"resilience", label:"Resilience & Well-Being", group:"additional",
     desc:"This construct reflects emotional stability, self-satisfaction, and the ability to bounce back from setbacks.",
-    pos:["Seldom feel blue.","Feel comfortable with myself.","Am very pleased with myself.","Readily overcome setbacks."],
-    neg:["Often feel blue.","Dislike myself.","Am often down in the dumps.","Feel desperate.","Worry about things."],
+    pos:["Seldom feel low about my work.","Feel comfortable with who I am at work.","Am very pleased with how I handle my role.","Readily overcome setbacks at work."],
+    neg:["Often feel low about my work.","Dislike the way I am at work.","Am often down in the dumps at work.","Feel desperate when work problems pile up.","Worry about things at work."],
     discuss:["How do you usually bounce back after a difficult week or a setback?","What helps you stay grounded when things don't go as planned?"],
     bands:{
       Low:["You can be prone to self-doubt or low mood.","May dwell on setbacks a bit longer than you'd like.","Less likely to feel consistently settled or content."],
@@ -409,8 +410,8 @@ const SCALES = [
   },
   { key:"cooperation", label:"Organizational Cooperation", group:"additional",
     desc:"This construct reflects willingness to work within rules and structures, and general trust in others' intentions, rather than resisting authority or assuming hidden motives.",
-    pos:["Rarely overindulge."],
-    neg:["Resist authority.","Oppose authority.","Act wild and crazy.","Break rules.","Suspect hidden motives in others."],
+    pos:["Know where to draw the line at work events."],
+    neg:["Resist instructions from those in authority.","Openly oppose decisions made by leadership.","Behave in a wild or unprofessional way at work.","Break workplace rules.","Suspect hidden motives in colleagues."],
     discuss:["How do you feel about working within rules or structures you didn't help create?","How much do you tend to trust colleagues' motives by default?"],
     bands:{
       Low:["You can be resistant to authority or established rules.","Willing to test or bend structures that don't sit right with you.","More suspicious of others' motives than most."],
@@ -421,8 +422,8 @@ const SCALES = [
   },
   { key:"assertiveConfidence", label:"Assertive Confidence", group:"additional",
     desc:"This construct reflects composure, confidence, and a natural tendency to take charge in ambiguous or high-pressure situations.",
-    pos:["Am not embarrassed easily.","Remain calm under pressure.","Want to be in charge.","Quickly recognize possibilities.","Automatically take charge."],
-    neg:["Feel that I'm unable to deal with things.","Panic easily.","Am afraid that I will do the wrong thing.","Often feel uncomfortable around others.","Feel threatened easily."],
+    pos:["Am not easily embarrassed in front of colleagues.","Remain calm under work pressure.","Want to be in charge of projects.","Quickly recognise opportunities at work.","Automatically take charge when a situation is unclear."],
+    neg:["Feel that I'm unable to cope with my responsibilities.","Panic easily when deadlines are tight.","Am afraid of making the wrong call at work.","Often feel uncomfortable around people at work.","Feel threatened easily by colleagues."],
     discuss:["Describe a time you had to take charge of a chaotic or unclear situation.","How do you feel walking into a high-stakes meeting without a clear script?"],
     bands:{
       Low:["You can feel prone to self-doubt in unfamiliar situations.","Hesitant to take charge without being asked.","Easily rattled under social pressure."],
@@ -433,8 +434,8 @@ const SCALES = [
   },
   { key:"socialCharisma", label:"Social Charisma", group:"additional",
     desc:"This construct reflects charm, comfort commanding a room, and skill in engaging and captivating others socially.",
-    pos:["Don't mind being the center of attention.","Feel comfortable around people.","Talk to a lot of different people at parties.","Am the life of the party.","Know how to captivate people."],
-    neg:["Don't like to draw attention to myself.","Have little to say.","Dislike being the center of attention.","Keep in the background."],
+    pos:["Don't mind being the centre of attention in meetings.","Feel comfortable in a room full of colleagues.","Talk to a lot of different people at work gatherings.","Am the one who brings energy to team events.","Know how to hold an audience when I present."],
+    neg:["Don't like to draw attention to myself at work.","Have little to say in meetings.","Dislike being in the spotlight during presentations.","Keep in the background in group discussions."],
     discuss:["How comfortable are you being the center of attention in a group setting?","Tell me about a time you had to win a room over."],
     bands:{
       Low:["You prefer to stay in the background.","Less comfortable drawing attention to yourself.","More reserved in large groups."],
@@ -445,8 +446,8 @@ const SCALES = [
   },
   { key:"executionDrive", label:"Execution Drive", group:"additional",
     desc:"This construct reflects follow-through, sense of direction, and consistency in getting things done.",
-    pos:["Come up with good solutions.","Complete tasks successfully.","Carry out my plans.","Accomplish a lot of work.","Get things done quickly."],
-    neg:["Feel that my life lacks direction.","Am not sure where my life is going.","Hang around doing nothing.","Do just enough work to get by.","Mess things up."],
+    pos:["Come up with good solutions to work problems.","Complete my assignments successfully.","Carry out my work plans.","Accomplish a lot of work.","Get my tasks done quickly."],
+    neg:["Feel that my career lacks direction.","Am not sure where my career is going.","Spend work time doing nothing useful.","Do just enough work to get by.","Make a mess of tasks."],
     discuss:["How do you keep yourself on track when a project runs long or gets tedious?","What does 'getting things done' look like for you in a typical week?"],
     bands:{
       Low:["You may lack a clear sense of direction at times.","Prone to procrastination or under-delivering on plans.","Follow-through can be less consistent than you'd like."],
@@ -541,7 +542,7 @@ function itemGlobalIndex(scaleKey, localIdx){
 function renderStep(){
   const s = SCALES[currentStep];
   document.getElementById('stepTag').textContent = `Part ${currentStep+1} of ${SCALES.length}`;
-  document.getElementById('stepTitle').textContent = "A few statements about you";
+  document.getElementById('stepTitle').textContent = "A few statements about you at work";
   const host = document.getElementById('itemsHost');
   host.innerHTML = '';
 
@@ -736,7 +737,7 @@ function generateReport(){
     </div>
 
     <div class="actionbar no-print">
-      <button class="btn-primary" id="btnPrint">🖨️ Print / Save as PDF</button>
+      <button class="btn-primary" id="btnPrint">⬇ Save as PDF</button>
       <button class="btn-ghost" id="btnDownload">⬇ Download report (HTML)</button>
       <button class="btn-ghost" id="btnRestart">Start over</button>
     </div>
@@ -747,7 +748,7 @@ function generateReport(){
   screenReport.classList.remove('hidden');
   window.scrollTo({top:0});
 
-  document.getElementById('btnPrint').addEventListener('click', ()=>window.print());
+  document.getElementById('btnPrint').addEventListener('click', ()=>savePdf(scores));
   document.getElementById('btnDownload').addEventListener('click', downloadReport);
   document.getElementById('btnRestart').addEventListener('click', ()=>{
     if(confirm("Start over? This will clear your current answers.")){
@@ -756,6 +757,88 @@ function generateReport(){
       screenWelcome.classList.remove('hidden');
     }
   });
+}
+
+/* Builds the PDF directly, so it does not depend on the phone's print dialog */
+function savePdf(scores){
+  if(!window.jspdf){ window.print(); return; }   // library did not load (offline)
+  const doc = new window.jspdf.jsPDF({unit:'mm', format:'a4'});
+  const M = 16, W = 210 - 2*M, BOTTOM = 297 - M;
+  const PLUM=[74,29,110], INK=[36,26,46], MUTED=[122,108,135], MAGENTA=[214,41,126];
+  const RGB = { Low:[178,58,107], "Below Average":[201,122,62], "Above Average":[62,127,201], High:[74,155,110] };
+  let y = M;
+
+  const room = h => { if(y+h > BOTTOM){ doc.addPage(); y = M; } };
+  const style = (size,color,bold) => { doc.setFont('helvetica', bold?'bold':'normal'); doc.setFontSize(size); doc.setTextColor(...color); };
+  function text(str, {size=10.5, color=INK, bold=false, indent=0, gap=2, bullet=false}={}){
+    style(size,color,bold);
+    const lines = doc.splitTextToSize(str, W-indent-(bullet?5:0));
+    const lh = size*0.3528*1.4;
+    room(lines.length*lh);
+    lines.forEach((line,i)=>{
+      if(bullet && i===0) doc.text('•', M+indent, y+lh*0.75);
+      doc.text(line, M+indent+(bullet?5:0), y+lh*0.75);
+      y += lh;
+    });
+    y += gap;
+  }
+  const heading = str => { room(30); y += 3; text(str, {size:14, color:PLUM, bold:true, gap:3}); };
+  function bar(x, top, width, pct){
+    doc.setFillColor(241,228,248); doc.roundedRect(x, top, width, 3, 1.5, 1.5, 'F');
+    if(pct>0){ doc.setFillColor(...RGB[bandFor(pct)]); doc.roundedRect(x, top, Math.max(3, width*pct/100), 3, 1.5, 1.5, 'F'); }
+  }
+
+  const core = SCALES.filter(s=>s.group==='core');
+  const additional = SCALES.filter(s=>s.group==='additional');
+  const name = firstName(participant.name);
+
+  text('PERSONALITY INSIGHT REPORT', {size:9, color:MAGENTA, bold:true});
+  text('Your Personality Insight Report', {size:20, color:PLUM, bold:true});
+  text(`Report for: ${participant.name}     Date: ${participant.date}     Norm: Descriptive`, {bold:true, gap:4});
+  text(document.querySelector('#reportView .disclaimer').textContent.trim(), {size:9, color:MUTED, gap:4});
+
+  heading('Executive Summary');
+  text(`Based on ${name}'s responses, on a day-to-day basis, ${name} tends to:`, {color:MUTED});
+  core.forEach(s=>text(s.bands[bandFor(scores[s.key])][0], {bullet:true}));
+  text('On the occupation-style constructs:', {color:MUTED});
+  additional.forEach(s=>text(s.bands[bandFor(scores[s.key])][0], {bullet:true}));
+
+  heading('Scaled Scores');
+  text("Scaled 0–100 on each scale's own raw-score range (not a population percentile). 0–25 Low, 26–50 Below Average, 51–75 Above Average, 76–100 High.", {size:9, color:MUTED, gap:4});
+  [['Core 7 Constructs',core],['Additional Occupation-Style Constructs',additional]].forEach(([title,list])=>{
+    room(20);
+    text(title, {size:10, color:PLUM, bold:true});
+    list.forEach(s=>{
+      room(8);
+      style(10,INK,false);
+      doc.text(s.label, M, y+4);
+      bar(M+62, y+1.5, W-74, scores[s.key]);
+      style(10,PLUM,true);
+      doc.text(String(scores[s.key]), M+W, y+4, {align:'right'});
+      y += 8;
+    });
+    y += 3;
+  });
+
+  [['Core 7 Constructs — Detail',core],['Additional Occupation-Style Constructs — Detail',additional]].forEach(([title,list])=>{
+    heading(title);
+    list.forEach(s=>{
+      const pct = scores[s.key], band = bandFor(pct);
+      room(65);
+      text(s.label, {size:12, bold:true});
+      text(`${pct} · ${band}`, {size:10, color:RGB[band], bold:true});
+      bar(M, y, W, pct); y += 7;
+      text(s.desc, {size:9.5, color:MUTED});
+      text('What this suggests', {size:9, color:PLUM, bold:true, gap:1});
+      s.bands[band].forEach(b=>text(b, {bullet:true, gap:1}));
+      y += 1;
+      text('Discussion prompts', {size:9, color:PLUM, bold:true, gap:1});
+      s.discuss.forEach(q=>text(q, {bullet:true, gap:1}));
+      y += 6;
+    });
+  });
+
+  doc.save(`${participant.name.trim().replace(/\s+/g,'_')}_Personality_Insight_Report.pdf`);
 }
 
 function downloadReport(){
